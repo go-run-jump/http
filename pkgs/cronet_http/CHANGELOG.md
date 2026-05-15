@@ -1,3 +1,7 @@
+## 1.6.0+quic-hints.1
+
+* Expose QUIC hints through `CronetEngine.build`.
+
 ## 1.6.0
 
 * Upgrade the `cronet-embedded` dependency to `141.7340` version to

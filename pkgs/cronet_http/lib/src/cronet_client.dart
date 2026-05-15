@@ -116,6 +116,11 @@ class CronetEngine {
   /// should be used per [CronetEngine].
   ///
   /// [userAgent] controls the `User-Agent` header.
+  ///
+  /// [quicHints] adds a list of hosts that support QUIC. Each hint is a tuple
+  /// of (host, port, alternativePort) that indicates that the host supports
+  /// QUIC. Note that [CacheMode.disk] or [CacheMode.diskNoHttp] is needed to
+  /// take advantage of 0-RTT connection establishment between sessions.
   static CronetEngine build(
       {CacheMode? cacheMode,
       int? cacheMaxSize,
@@ -124,7 +129,8 @@ class CronetEngine {
       bool? enablePublicKeyPinningBypassForLocalTrustAnchors,
       bool? enableQuic,
       String? storagePath,
-      String? userAgent}) {
+      String? userAgent,
+      List<(String, int, int)>? quicHints}) {
     final builder = jb.CronetEngine$Builder(
         JObject.fromReference(Jni.getCachedApplicationContext()));
 
@@ -158,6 +164,12 @@ class CronetEngine {
 
       if (userAgent != null) {
         builder.setUserAgent(userAgent.toJString());
+      }
+
+      if (quicHints != null) {
+        for (final (host, port, alternativePort) in quicHints) {
+          builder.addQuicHint(host.toJString(), port, alternativePort);
+        }
       }
 
       return CronetEngine._(builder.build()!);
